@@ -1,2 +1,2 @@
 # rag
-rag i-  result sprint 6 
+rag - result sprint 6 
