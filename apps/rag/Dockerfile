@@ -1,4 +1,5 @@
-FROM python:3.12-slim
+# Python 3.11 is the version named in the project brief.
+FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
