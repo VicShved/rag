@@ -10,17 +10,42 @@ RAG-бот для корпоративной базы знаний QuantumForge 
   few-shot prompting, Chain-of-Thought и ответ через OpenAI / YandexGPT /
   локальную модель.
 
-## Документация
+## Документация по заданиям
 
-- [`docs/task1.md`](docs/task1.md) — исследование моделей, эмбеддингов и
-  векторных БД; выбор Qdrant.
-- [`docs/task2.md`](docs/task2.md) — подготовка обезличенной базы знаний.
-- [`docs/task3.md`](docs/task3.md) — эмбеддинг-модель, чанкинг и векторный
-  индекс в Qdrant.
-- [`knowledge_base/README.md`](knowledge_base/README.md) — описание
-  вымышленной вселенной и логики замены терминов.
-- [`Project_template.md`](Project_template.md) — ответы по заданиям
-  проектной работы.
+### Задание 1. Исследование моделей и инфраструктуры
+
+Сравнены локальные и облачные LLM, модели эмбеддингов, ChromaDB, FAISS,
+Qdrant и pgvector. Для production выбраны Qdrant и локальная BGE-M3, для
+пилота — компактная модель эмбеддингов на CPU. Подробный отчёт:
+[`docs/task1.md`](docs/task1.md).
+
+### Задание 2. Подготовка базы знаний
+
+Собрана обезличенная база по вымышленной вселенной «Орбитальные хроники»:
+59 документов, словарь замен на 16 000+ соответствий, скрипты генерации и
+проверки. Подробнее: [`docs/task2.md`](docs/task2.md) и
+[`knowledge_base/README.md`](knowledge_base/README.md).
+
+### Задание 3. Создание векторного индекса
+
+Индекс собран в Qdrant: 2 738 чанков, модель
+`intfloat/multilingual-e5-small`, 384 размерности. Переносимый артефакт —
+[`index/knowledge_base.json.gz`](index/knowledge_base.json.gz). Подробнее:
+[`docs/task3.md`](docs/task3.md) и [`index/README.md`](index/README.md).
+
+### Задание 4. Реализация RAG-бота
+
+RAG-сервис находится в [`apps/rag`](apps/rag/README.md): поиск по Qdrant,
+few-shot prompting, Chain-of-Thought и ответ через OpenAI / YandexGPT /
+локальную модель. Отчёт по заданию будет добавлен после проверки сценариев.
+
+### Задание 5. Запуск и демонстрация работы бота
+
+Будут добавлены Docker-образ, сценарии запуска, проверка промпт-инъекций и
+логи 10 запросов. Пока сервисы запускаются по инструкции из быстрого старта.
+
+Все ответы по заданиям также собраны в
+[`Project_template.md`](Project_template.md).
 
 ## Быстрый старт
 
