@@ -33,12 +33,27 @@ def format_answer(
         text = "Не удалось сформировать ответ."
 
     if show_sources and max_sources > 0:
-        lines = ["", "Источники:"]
-        for index, source in enumerate(result.sources[:max_sources], start=1):
+        labels: list[str] = []
+        for source in result.sources:
             title = source.title or Path(source.source_path).name or "документ"
-            section = f" — {source.section}" if source.section else ""
-            lines.append(f"{index}. {title}{section}")
-        text = f"{text}\n" + "\n".join(lines)
+            section = (source.section or "").strip()
+            if section == title:
+                section = ""
+            elif section.startswith(f"{title} > "):
+                section = section[len(title) + 3 :]
+            label = f"{title} — {section}" if section else title
+            if label in labels:
+                continue
+            labels.append(label)
+            if len(labels) >= max_sources:
+                break
+        if labels:
+            lines = ["", "Источники:"]
+            lines.extend(
+                f"{index}. {label}"
+                for index, label in enumerate(labels, start=1)
+            )
+            text = f"{text}\n" + "\n".join(lines)
     return text
 
 

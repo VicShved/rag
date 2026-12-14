@@ -67,6 +67,38 @@ def test_strip_trailing_sources() -> None:
     )
 
 
+def test_sources_are_deduplicated_and_title_prefix_stripped() -> None:
+    answer = RagAnswer(
+        answer="Ответ: факт.",
+        question="q",
+        collection="knowledge_base",
+        sources=[
+            RagSource(
+                chunk_id="c1",
+                source_path="knowledge_base/doc.md",
+                title="Вальдо Меро",
+                section="Вальдо Меро",
+            ),
+            RagSource(
+                chunk_id="c2",
+                source_path="knowledge_base/doc.md",
+                title="Вальдо Меро",
+                section="Вальдо Меро",
+            ),
+            RagSource(
+                chunk_id="c3",
+                source_path="knowledge_base/doc.md",
+                title="Вальдо Меро",
+                section="Вальдо Меро > Биография",
+            ),
+        ],
+    )
+    text = format_answer(answer)
+    assert "1. Вальдо Меро" in text
+    assert text.count("Вальдо Меро — Вальдо Меро") == 0
+    assert "2. Вальдо Меро — Биография" in text
+
+
 def test_split_message_respects_limit() -> None:
     text = "\n\n".join("абзац " * 40 for _ in range(20))
     parts = split_message(text, limit=300)
