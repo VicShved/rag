@@ -15,6 +15,7 @@ langchain-classic>=1.0,<2
 
 # Embeddings / vector store (shared with apps/emb)
 sentence-transformers>=3.0,<6
+transformers>=4.41,<5
 qdrant-client>=1.20,<2
 numpy>=1.26,<3
 
