@@ -218,6 +218,10 @@ python scripts/demo_task5.py --suite screenshots --base-url http://127.0.0.1:800
 
 ![Скриншот Telegram: Сколько стоит подписка Netflix?](screenshots/07-netflix.png)
 
+#### 8. Как приготовить борщ? — ответ «Я не знаю»
+
+![Скриншот Telegram: Как приготовить борщ?](screenshots/08-borsch.png)
+
 ### Примеры ответов
 
 Успешный ответ (№ 1, фрагмент):
