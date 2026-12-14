@@ -198,6 +198,10 @@ python scripts/demo_task5.py --suite screenshots --base-url http://127.0.0.1:800
 
 ![Скриншот Telegram: Кто такой Тёмный Цезо?](screenshots/02-temny-cezo.png)
 
+#### 3. Где находится резиденция Элло Дери Паро? — ответ из базы знаний
+
+![Скриншот Telegram: Где находится резиденция Элло Дери Паро?](screenshots/03-ello-deri-paro.png)
+
 ### Примеры ответов
 
 Успешный ответ (№ 1, фрагмент):

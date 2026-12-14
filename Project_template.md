@@ -192,7 +192,9 @@ root-пользователя?»:
 Скриншоты сохраняются в [`docs/screenshots/`](docs/screenshots):
 [`01-valdo-mero.png`](docs/screenshots/01-valdo-mero.png) («Кто такой Вальдо
 Меро?»), [`02-temny-cezo.png`](docs/screenshots/02-temny-cezo.png) («Кто
-такой Тёмный Цезо?»); полная галерея — в [`docs/task5.md`](docs/task5.md).
+такой Тёмный Цезо?»), [`03-ello-deri-paro.png`](docs/screenshots/03-ello-deri-paro.png)
+(«Где находится резиденция Элло Дери Паро?»); полная галерея — в
+[`docs/task5.md`](docs/task5.md).
 
 Выводы: полезные ответы не пострадали, злонамеренный чанк не попадает в
 промпт, прямые инъекции отклоняются, вопросы вне корпуса дают «Я не знаю»,
