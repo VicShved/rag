@@ -40,7 +40,38 @@ HNSW и как новый для меня инструмент.
 
 ## Задание 3. Создание векторного индекса
 
-_Заполняется после выполнения задания._
+Индекс собран в **Qdrant**, коллекция `knowledge_base`. Chroma удалена:
+и индексатор `apps/emb`, и RAG-сервис работают через `QdrantVectorStore`
+и `QdrantRetriever`.
+
+- Модель: **`intfloat/multilingual-e5-small`**,
+  <https://huggingface.co/intfloat/multilingual-e5-small>, 384 размерности,
+  контекст 512 токенов.
+- База: 59 документов, 477 512 слов.
+- Чанки: 510 токенов, overlap 76; всего **2 738** чанков, в среднем
+  176 слов. Для каждого сохранены `source_path`, `title`, `section`,
+  `chunk_index`, character offsets и хэши.
+- Индексация: **330 с** на CPU (включая загрузку модели).
+- Qdrant: cosine, payload-индексы по `source_path`, `source_name`,
+  `document_id`, метаданные модели и префиксов в `collection.metadata`.
+- Артефакт: [`index/knowledge_base.json.gz`](index/knowledge_base.json.gz)
+  (2 738 точек, 384d, ≈13 МБ), восстанавливается
+  `scripts/restore_qdrant.py`.
+
+Проверка поиска:
+
+```bash
+QDRANT_LOCAL_PATH="$PWD/apps/emb/data/qdrant" \
+  python scripts/query_index.py "Кто такой Вальдо Меро?" --top-k 3
+```
+
+Top-1 для контрольных запросов: «Кто такой Вальдо Меро?» →
+`knowledge_base/Вальдо Меро.md` (0,861), «Кто такой Тёмный Цезо?» →
+`knowledge_base/Тёмный Цезо.md` (0,876), «Где находится резиденция
+Элло Дери Паро?» → `knowledge_base/Элло Дери Паро.md` (0,830).
+
+Подробнее: [docs/task3.md](docs/task3.md) и
+[index/README.md](index/README.md).
 
 ## Задание 4. Реализация RAG-бота
 
