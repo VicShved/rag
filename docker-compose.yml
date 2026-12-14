@@ -17,5 +17,84 @@ services:
       retries: 20
       start_period: 5s
 
+  rag:
+    build:
+      context: .
+      dockerfile: apps/rag/Dockerfile
+    container_name: rag-api
+    restart: unless-stopped
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      RETRIEVAL_MODE: ${RETRIEVAL_MODE:-hybrid}
+      RETRIEVAL_DEFAULT_TOP_K: ${RAG_TOP_K:-6}
+      LLM_PROVIDER: ${LLM_PROVIDER:-stub}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-qwen2.5:7b}
+      YANDEX_API_KEY: ${YANDEX_API_KEY:-}
+      YANDEX_FOLDER_ID: ${YANDEX_FOLDER_ID:-}
+      FEW_SHOT_ENABLED: ${FEW_SHOT_ENABLED:-true}
+    volumes:
+      - rag_models:/app/apps/emb/data/models
+    ports:
+      - "8001:8001"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8001/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  index-bootstrap:
+    build:
+      context: .
+      dockerfile: apps/rag/Dockerfile
+    container_name: rag-index-bootstrap
+    command: ["python", "scripts/bootstrap_index.py"]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      BOOTSTRAP_COLLECTION: knowledge_base
+      BOOTSTRAP_ARTIFACT: index/knowledge_base.json.gz
+    volumes:
+      - ./index:/app/index:ro
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    restart: "no"
+
+  bot:
+    build:
+      context: .
+      dockerfile: apps/bot/Dockerfile
+    container_name: rag-telegram-bot
+    restart: unless-stopped
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      ALLOWED_CHAT_IDS: ${ALLOWED_CHAT_IDS:-}
+      RAG_API_URL: http://rag:8001
+      RAG_TIMEOUT_SECONDS: ${RAG_TIMEOUT_SECONDS:-90}
+      RAG_COLLECTION: knowledge_base
+      RAG_TOP_K: ${RAG_TOP_K:-6}
+      MAX_QUESTION_CHARS: ${MAX_QUESTION_CHARS:-4000}
+      MAX_MESSAGE_CHARS: ${MAX_MESSAGE_CHARS:-3900}
+      SHOW_SOURCES: ${SHOW_SOURCES:-true}
+      MAX_SOURCES: ${MAX_SOURCES:-3}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-10}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      rag:
+        condition: service_healthy
+      index-bootstrap:
+        condition: service_completed_successfully
+
 volumes:
   qdrant_storage:
+  rag_models:

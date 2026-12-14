@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 .idea/
+.env
 
 # Local research notes and the assignment text
 source.txt
