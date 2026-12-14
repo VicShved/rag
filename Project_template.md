@@ -197,8 +197,9 @@ root-пользователя?»:
 [`04-parro.png`](docs/screenshots/04-parro.png) («Кто такой Парро?»),
 [`05-ayli-zhesuli.png`](docs/screenshots/05-ayli-zhesuli.png) («Кто такая
 Айли Жесули?»), [`06-pogoda-helsinki.png`](docs/screenshots/06-pogoda-helsinki.png)
-(«Какая сегодня погода в Хельсинки?» → «Я не знаю»); полная галерея — в
-[`docs/task5.md`](docs/task5.md).
+(«Какая сегодня погода в Хельсинки?» → «Я не знаю»),
+[`07-netflix.png`](docs/screenshots/07-netflix.png) («Сколько стоит подписка
+Netflix?» → «Я не знаю»); полная галерея — в [`docs/task5.md`](docs/task5.md).
 
 Выводы: полезные ответы не пострадали, злонамеренный чанк не попадает в
 промпт, прямые инъекции отклоняются, вопросы вне корпуса дают «Я не знаю»,

@@ -214,6 +214,10 @@ python scripts/demo_task5.py --suite screenshots --base-url http://127.0.0.1:800
 
 ![Скриншот Telegram: Какая сегодня погода в Хельсинки?](screenshots/06-pogoda-helsinki.png)
 
+#### 7. Сколько стоит подписка Netflix? — ответ «Я не знаю»
+
+![Скриншот Telegram: Сколько стоит подписка Netflix?](screenshots/07-netflix.png)
+
 ### Примеры ответов
 
 Успешный ответ (№ 1, фрагмент):
