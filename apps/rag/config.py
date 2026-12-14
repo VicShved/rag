@@ -80,6 +80,15 @@ class Settings(BaseSettings):
     max_example_context_chars: int = 1_800
     system_prompt_override: str | None = None
 
+    # Prompt-injection protection. SECURITY_ENABLED is the master switch;
+    # individual layers can be disabled for Task 5 comparison runs.
+    security_enabled: bool = True
+    security_pre_prompt: bool = True
+    security_filter_questions: bool = True
+    security_filter_chunks: bool = True
+    security_sanitize_context: bool = True
+    security_output_guard: bool = True
+
     # Pipeline selection
     rag_engine: Literal["direct", "langchain"] = "direct"
 

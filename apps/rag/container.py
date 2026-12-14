@@ -9,7 +9,12 @@ from __future__ import annotations
 import threading
 
 from apps.rag.application.few_shot import GroundedFewShotService
-from apps.rag.application.prompt import DEFAULT_SYSTEM_PROMPT, PromptBuilder
+from apps.rag.application.prompt import (
+    BASE_SYSTEM_PROMPT,
+    DEFAULT_SYSTEM_PROMPT,
+    PromptBuilder,
+)
+from apps.rag.application.security import PromptInjectionGuard
 from apps.rag.application.use_cases import AskQuestionUseCase
 from apps.rag.config import Settings
 from apps.rag.domain import (
@@ -37,6 +42,7 @@ class RagContainer:
         self._llm: ChatModelPort | None = None
         self._few_shot_provider: FewShotProviderPort | None = None
         self._prompt_builder: PromptBuilder | None = None
+        self._security_guard: PromptInjectionGuard | None = None
         self._pipeline: RagPipelinePort | None = None
 
     # ------------------------------------------------------------------
@@ -91,12 +97,41 @@ class RagContainer:
             return self._few_shot_provider
 
     @property
+    def security_guard(self) -> PromptInjectionGuard:
+        with self._lock:
+            if self._security_guard is None:
+                enabled = self.settings.security_enabled
+                self._security_guard = PromptInjectionGuard(
+                    filter_questions=(
+                        enabled and self.settings.security_filter_questions
+                    ),
+                    filter_chunks=(
+                        enabled and self.settings.security_filter_chunks
+                    ),
+                    sanitize_context=(
+                        enabled and self.settings.security_sanitize_context
+                    ),
+                    output_guard=(
+                        enabled and self.settings.security_output_guard
+                    ),
+                )
+            return self._security_guard
+
+    @property
     def prompt_builder(self) -> PromptBuilder:
         with self._lock:
             if self._prompt_builder is None:
+                if self.settings.system_prompt_override:
+                    system_prompt = self.settings.system_prompt_override
+                elif (
+                    self.settings.security_enabled
+                    and self.settings.security_pre_prompt
+                ):
+                    system_prompt = DEFAULT_SYSTEM_PROMPT
+                else:
+                    system_prompt = BASE_SYSTEM_PROMPT
                 self._prompt_builder = PromptBuilder(
-                    self.settings.system_prompt_override
-                    or DEFAULT_SYSTEM_PROMPT,
+                    system_prompt,
                     max_context_chars=self.settings.max_context_chars,
                     max_example_context_chars=self.settings.max_example_context_chars,
                 )
@@ -124,6 +159,7 @@ class RagContainer:
                     self.few_shot_provider,
                     self.prompt_builder,
                     self.settings,
+                    security_guard=self.security_guard,
                 )
             else:
                 self._pipeline = AskQuestionUseCase(
@@ -141,6 +177,7 @@ class RagContainer:
                     ),
                     max_question_chars=4000,
                     default_score_threshold=self.settings.score_threshold,
+                    security_guard=self.security_guard,
                 )
             return self._pipeline
 

@@ -105,6 +105,9 @@ class AnswerResponse(BaseModel):
     embedding_ms: int
     retrieval_ms: int
     generation_ms: int
+    security_action: str = "none"
+    filtered_chunks: int = 0
+    sanitized_chunks: int = 0
 
     @classmethod
     def from_domain(cls, result: RagAnswer) -> AnswerResponse:
@@ -122,6 +125,9 @@ class AnswerResponse(BaseModel):
             embedding_ms=result.embedding_ms,
             retrieval_ms=result.retrieval_ms,
             generation_ms=result.generation_ms,
+            security_action=result.security_action,
+            filtered_chunks=result.filtered_chunks,
+            sanitized_chunks=result.sanitized_chunks,
         )
 
 
@@ -228,6 +234,19 @@ def health(
         "default_collection": settings.default_collection,
         "embedding_model": settings.default_embedding_model,
         "few_shot_enabled": settings.few_shot_enabled,
+        "security_enabled": settings.security_enabled,
+        "security_layers": {
+            "pre_prompt": settings.security_enabled
+            and settings.security_pre_prompt,
+            "filter_questions": settings.security_enabled
+            and settings.security_filter_questions,
+            "filter_chunks": settings.security_enabled
+            and settings.security_filter_chunks,
+            "sanitize_context": settings.security_enabled
+            and settings.security_sanitize_context,
+            "output_guard": settings.security_enabled
+            and settings.security_output_guard,
+        },
     }
 
 

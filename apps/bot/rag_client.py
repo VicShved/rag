@@ -41,6 +41,9 @@ class RagAnswer:
     status: str = "answered"
     few_shot_example_ids: list[str] = field(default_factory=list)
     elapsed_ms: int = 0
+    security_action: str = "none"
+    filtered_chunks: int = 0
+    sanitized_chunks: int = 0
 
 
 def _parse_answer(payload: dict[str, Any]) -> RagAnswer:
@@ -66,6 +69,9 @@ def _parse_answer(payload: dict[str, Any]) -> RagAnswer:
         status=str(payload.get("status") or "answered"),
         few_shot_example_ids=list(payload.get("few_shot_example_ids") or []),
         elapsed_ms=int(payload.get("elapsed_ms") or 0),
+        security_action=str(payload.get("security_action") or "none"),
+        filtered_chunks=int(payload.get("filtered_chunks") or 0),
+        sanitized_chunks=int(payload.get("sanitized_chunks") or 0),
     )
 
 

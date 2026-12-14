@@ -32,6 +32,12 @@ from langchain_core.retrievers import BaseRetriever
 from pydantic import ConfigDict
 
 from apps.rag.application.prompt import PromptBuilder
+from apps.rag.application.security import (
+    FILTERED_ANSWER,
+    OUTPUT_BLOCKED_ANSWER,
+    QUESTION_BLOCKED_ANSWER,
+    PromptInjectionGuard,
+)
 from apps.rag.application.use_cases import NO_CONTEXT_ANSWER
 from apps.rag.config import Settings
 from apps.rag.domain import (
@@ -62,6 +68,7 @@ class DomainLangChainRetriever(BaseRetriever):
     top_k: int
     score_threshold: float | None = None
     filters: dict[str, Any] | None = None
+    security_guard: Any = None
 
     def _get_relevant_documents(
         self,
@@ -80,6 +87,8 @@ class DomainLangChainRetriever(BaseRetriever):
             score_threshold=self.score_threshold,
             filters=self.filters,
         )
+        if self.security_guard is not None:
+            chunks = self.security_guard.process_chunks(chunks).chunks
 
         documents: list[Document] = []
         for index, chunk in enumerate(chunks, start=1):
@@ -115,6 +124,8 @@ class LangChainRetrievalQaPipeline:
         few_shot_provider: FewShotProviderPort,
         prompt_builder: PromptBuilder,
         settings: Settings,
+        *,
+        security_guard: PromptInjectionGuard | None = None,
     ) -> None:
         if not isinstance(llm, LangChainChatModel):
             raise TypeError(
@@ -126,6 +137,7 @@ class LangChainRetrievalQaPipeline:
         self._few_shot_provider = few_shot_provider
         self._prompt_builder = prompt_builder
         self._settings = settings
+        self._security = security_guard or PromptInjectionGuard.disabled()
 
     def answer(self, command: RagQuestion) -> RagAnswer:
         started = time.perf_counter()
@@ -144,6 +156,15 @@ class LangChainRetrievalQaPipeline:
             if command.score_threshold is None
             else command.score_threshold
         )
+
+        if self._security.question_is_malicious(question):
+            return self._filtered(
+                question,
+                command.collection,
+                started,
+                answer=QUESTION_BLOCKED_ANSWER,
+                security_action="question_blocked",
+            )
 
         spec = self._retriever.collection_spec(command.collection)
         if spec.count <= 0:
@@ -167,6 +188,7 @@ class LangChainRetrievalQaPipeline:
             top_k=top_k,
             score_threshold=score_threshold,
             filters=dict(command.filters) if command.filters else None,
+            security_guard=self._security,
         )
 
         retrieval_qa = _load_retrieval_qa()
@@ -193,6 +215,14 @@ class LangChainRetrievalQaPipeline:
             return self._no_context(question, command.collection, started)
         if not (answer_text or "").strip():
             raise LLMGenerationError("LangChain RAG chain returned an empty answer")
+        if self._security.output_is_unsafe(answer_text):
+            return self._filtered(
+                question,
+                command.collection,
+                started,
+                answer=OUTPUT_BLOCKED_ANSWER,
+                security_action="output_blocked",
+            )
 
         sources = [_document_to_chunk(document) for document in documents]
         elapsed_ms = int((time.perf_counter() - started) * 1000)
@@ -291,6 +321,32 @@ class LangChainRetrievalQaPipeline:
             embedding_ms=0,
             retrieval_ms=0,
             generation_ms=0,
+        )
+
+    def _filtered(
+        self,
+        question: str,
+        collection: str,
+        started: float,
+        *,
+        answer: str,
+        security_action: str,
+    ) -> RagAnswer:
+        return RagAnswer(
+            answer=answer,
+            question=question,
+            collection=collection,
+            sources=[],
+            model=None,
+            usage={},
+            engine=self.engine,
+            status="filtered",
+            few_shot_example_ids=[],
+            elapsed_ms=int((time.perf_counter() - started) * 1000),
+            embedding_ms=0,
+            retrieval_ms=0,
+            generation_ms=0,
+            security_action=security_action,
         )
 
 

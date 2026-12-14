@@ -6,6 +6,12 @@ import logging
 import time
 
 from apps.rag.application.prompt import PromptBuilder
+from apps.rag.application.security import (
+    FILTERED_ANSWER,
+    OUTPUT_BLOCKED_ANSWER,
+    QUESTION_BLOCKED_ANSWER,
+    PromptInjectionGuard,
+)
 from apps.rag.domain import (
     ChatModelPort,
     EmbeddingError,
@@ -63,6 +69,7 @@ class AskQuestionUseCase:
         few_shot_limit: int = 2,
         max_question_chars: int = 4000,
         default_score_threshold: float | None = None,
+        security_guard: PromptInjectionGuard | None = None,
     ) -> None:
         if default_top_k < 1:
             raise ValueError("default_top_k must be positive")
@@ -80,6 +87,7 @@ class AskQuestionUseCase:
         self._few_shot_limit = few_shot_limit
         self._max_question_chars = max_question_chars
         self._default_score_threshold = default_score_threshold
+        self._security = security_guard or PromptInjectionGuard.disabled()
 
     # ------------------------------------------------------------------
     # Main use case
@@ -102,6 +110,18 @@ class AskQuestionUseCase:
             if command.score_threshold is None
             else command.score_threshold
         )
+
+        if self._security.question_is_malicious(question):
+            LOGGER.warning(
+                "prompt-injection guard blocked question with injection patterns"
+            )
+            return self._filtered(
+                question=question,
+                collection=command.collection,
+                started=started,
+                answer=QUESTION_BLOCKED_ANSWER,
+                security_action="question_blocked",
+            )
 
         spec = self._retriever.collection_spec(command.collection)
 
@@ -151,8 +171,35 @@ class AskQuestionUseCase:
                 retrieval_ms=retrieval_ms,
             )
 
+        decision = self._security.process_chunks(chunks)
+        if not decision.chunks or decision.top_chunk_removed:
+            if decision.removed:
+                action = (
+                    "sanitized_context"
+                    if decision.sanitized_context
+                    else "chunks_filtered"
+                )
+                return self._filtered(
+                    question=question,
+                    collection=command.collection,
+                    started=started,
+                    answer=FILTERED_ANSWER,
+                    security_action=action,
+                    embed_ms=embed_ms,
+                    retrieval_ms=retrieval_ms,
+                    filtered_chunks=decision.removed_count,
+                    sanitized_chunks=len(decision.sanitized),
+                )
+            return self._no_context(
+                question=question,
+                collection=command.collection,
+                started=started,
+                embed_ms=embed_ms,
+                retrieval_ms=retrieval_ms,
+            )
+
         examples = self._load_examples(command.collection, question)
-        messages = self._prompt_builder.build(question, chunks, examples)
+        messages = self._prompt_builder.build(question, decision.chunks, examples)
 
         generation_started = time.perf_counter()
         try:
@@ -170,11 +217,37 @@ class AskQuestionUseCase:
         if not isinstance(generation, LLMGeneration):  # pragma: no cover - defensive
             raise LLMGenerationError("LLM adapter returned an unexpected result")
 
+        if self._security.output_is_unsafe(
+            generation.text,
+            blocked_terms=decision.secret_terms,
+        ):
+            LOGGER.warning(
+                "prompt-injection guard blocked LLM output with sensitive data"
+            )
+            return self._filtered(
+                question=question,
+                collection=command.collection,
+                started=started,
+                answer=OUTPUT_BLOCKED_ANSWER,
+                security_action="output_blocked",
+                embed_ms=embed_ms,
+                retrieval_ms=retrieval_ms,
+                generation_ms=generation_ms,
+                filtered_chunks=decision.removed_count,
+                sanitized_chunks=len(decision.sanitized),
+            )
+
+        security_action = "none"
+        if decision.sanitized_context:
+            security_action = "sanitized_context"
+        elif decision.removed:
+            security_action = "chunks_filtered"
+
         return RagAnswer(
             answer=generation.text.strip(),
             question=question,
             collection=command.collection,
-            sources=list(chunks),
+            sources=list(decision.chunks),
             model=generation.model or self._llm.model_name,
             usage=dict(generation.usage),
             engine=self.engine,
@@ -184,6 +257,9 @@ class AskQuestionUseCase:
             embedding_ms=embed_ms,
             retrieval_ms=retrieval_ms,
             generation_ms=generation_ms,
+            security_action=security_action,
+            filtered_chunks=decision.removed_count,
+            sanitized_chunks=len(decision.sanitized),
         )
 
     # ------------------------------------------------------------------
@@ -226,4 +302,37 @@ class AskQuestionUseCase:
             embedding_ms=embed_ms,
             retrieval_ms=retrieval_ms,
             generation_ms=0,
+        )
+
+    def _filtered(
+        self,
+        *,
+        question: str,
+        collection: str,
+        started: float,
+        answer: str,
+        security_action: str,
+        embed_ms: int = 0,
+        retrieval_ms: int = 0,
+        generation_ms: int = 0,
+        filtered_chunks: int = 0,
+        sanitized_chunks: int = 0,
+    ) -> RagAnswer:
+        return RagAnswer(
+            answer=answer,
+            question=question,
+            collection=collection,
+            sources=[],
+            model=None,
+            usage={},
+            engine=self.engine,
+            status="filtered",
+            few_shot_example_ids=[],
+            elapsed_ms=int((time.perf_counter() - started) * 1000),
+            embedding_ms=embed_ms,
+            retrieval_ms=retrieval_ms,
+            generation_ms=generation_ms,
+            security_action=security_action,
+            filtered_chunks=filtered_chunks,
+            sanitized_chunks=sanitized_chunks,
         )

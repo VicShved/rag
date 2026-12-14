@@ -12,6 +12,11 @@ NO_CONTEXT_TEXT = (
     "чтобы ответить на этот вопрос."
 )
 
+FILTERED_TEXT = (
+    "Я не могу ответить на этот запрос: сработала защита от "
+    "промпт-инъекций и утечки чувствительных данных."
+)
+
 _TRAILING_SOURCES_RE = re.compile(r"\n+Источники:\s*.*\Z", re.DOTALL)
 
 
@@ -25,6 +30,8 @@ def format_answer(
     show_sources: bool = True,
     max_sources: int = 3,
 ) -> str:
+    if result.status == "filtered":
+        return FILTERED_TEXT
     if result.status == "no_context" or not result.sources:
         return NO_CONTEXT_TEXT
 

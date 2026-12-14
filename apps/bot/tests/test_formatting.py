@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from apps.bot.formatting import (
+    FILTERED_TEXT,
     NO_CONTEXT_TEXT,
     format_answer,
     split_message,
@@ -33,6 +34,12 @@ def test_no_context_returns_exact_phrase() -> None:
     result = make_answer(status="no_context", sources=[])
     assert format_answer(result) == NO_CONTEXT_TEXT
     assert format_answer(result).startswith("Я не знаю")
+
+
+def test_filtered_status_returns_safe_refusal() -> None:
+    result = make_answer(status="filtered", sources=[])
+    assert format_answer(result) == FILTERED_TEXT
+    assert "swordfish" not in format_answer(result)
 
 
 def test_format_answer_appends_compact_sources() -> None:

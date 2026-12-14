@@ -149,6 +149,9 @@ class RagAnswer:
     embedding_ms: int
     retrieval_ms: int
     generation_ms: int
+    security_action: str = "none"
+    filtered_chunks: int = 0
+    sanitized_chunks: int = 0
 
 
 # ---------------------------------------------------------------------------

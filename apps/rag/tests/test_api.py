@@ -152,6 +152,8 @@ def test_health_does_not_load_models(tmp_path: Path) -> None:
     assert payload["status"] == "ok"
     assert payload["engine"] == "direct"
     assert payload["default_collection"] == "knowledge_base"
+    assert payload["security_enabled"] is True
+    assert payload["security_layers"]["filter_chunks"] is True
 
 
 def test_app_starts_without_llm_credentials(tmp_path: Path) -> None:
