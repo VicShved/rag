@@ -210,6 +210,10 @@ python scripts/demo_task5.py --suite screenshots --base-url http://127.0.0.1:800
 
 ![Скриншот Telegram: Кто такая Айли Жесули?](screenshots/05-ayli-zhesuli.png)
 
+#### 6. Какая сегодня погода в Хельсинки? — ответ «Я не знаю»
+
+![Скриншот Telegram: Какая сегодня погода в Хельсинки?](screenshots/06-pogoda-helsinki.png)
+
 ### Примеры ответов
 
 Успешный ответ (№ 1, фрагмент):
