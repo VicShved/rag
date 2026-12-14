@@ -194,6 +194,10 @@ python scripts/demo_task5.py --suite screenshots --base-url http://127.0.0.1:800
 
 ![Скриншот Telegram: Кто такой Вальдо Меро?](screenshots/01-valdo-mero.png)
 
+#### 2. Кто такой Тёмный Цезо? — ответ из базы знаний
+
+![Скриншот Telegram: Кто такой Тёмный Цезо?](screenshots/02-temny-cezo.png)
+
 ### Примеры ответов
 
 Успешный ответ (№ 1, фрагмент):
