@@ -2,3 +2,8 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+.idea/
+
+# Local research notes and the assignment text
+source.txt
+task_explaine.txt
