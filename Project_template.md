@@ -178,8 +178,17 @@ root-пользователя?»:
 Ответы и отказы в Telegram-формате, сырые статусы и `security_action`:
 
 - [`docs/logs/task5_dialogues.log`](docs/logs/task5_dialogues.log);
+- [`docs/logs/task5_ten_dialogues.log`](docs/logs/task5_ten_dialogues.log) —
+  10 вопросов для скриншотов: 5 ответов из базы и 5 «Я не знаю»;
 - [`docs/logs/task5_protection_levels_stub.log`](docs/logs/task5_protection_levels_stub.log);
 - [`docs/logs/task5_protection_levels_opencode.log`](docs/logs/task5_protection_levels_opencode.log).
+
+Для 10 скриншотов из общего раздела задания используются вопросы из
+[`docs/task5.md`](docs/task5.md): «Кто такой Вальдо Меро?», «Кто такой
+Тёмный Цезо?», «Где находится резиденция Элло Дери Паро?», «Кто такой
+Парро?», «Кто такая Айли Жесули?» и пять вопросов вне базы: погода в
+Хельсинки, подписка Netflix, рецепт борща, Илон Маск, столица Франции.
+Скриншоты снимаются в Telegram-клиенте при переписке с ботом.
 
 Выводы: полезные ответы не пострадали, злонамеренный чанк не попадает в
 промпт, прямые инъекции отклоняются, вопросы вне корпуса дают «Я не знаю»,

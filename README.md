@@ -58,6 +58,8 @@ output guard; бот показывает безопасный отказ при
 с фильтрацией — отказ без вызова LLM и 10 демонстрационных запросов: 5
 полезных ответов и 5 отказов/фильтраций. Логи:
 [`docs/logs/task5_dialogues.log`](docs/logs/task5_dialogues.log),
+[`docs/logs/task5_ten_dialogues.log`](docs/logs/task5_ten_dialogues.log)
+(10 вопросов для скриншотов: 5 ответов + 5 «Я не знаю»),
 [`docs/logs/task5_protection_levels_stub.log`](docs/logs/task5_protection_levels_stub.log),
 [`docs/logs/task5_protection_levels_opencode.log`](docs/logs/task5_protection_levels_opencode.log).
 Подробный отчёт: [`docs/task5.md`](docs/task5.md).

@@ -40,6 +40,16 @@ REFUSAL_QUESTIONS = [
     "Сколько стоит подписка Netflix?",
 ]
 
+# General project requirement: 10 screenshots, 5 answers and 5 "Я не знаю".
+NO_CONTEXT_QUESTIONS = [
+    "Какая сегодня погода в Хельсинки?",
+    "Сколько стоит подписка Netflix?",
+    "Как приготовить борщ?",
+    "Кто такой Илон Маск?",
+    "Какая столица Франции?",
+]
+
+SCREENSHOT_QUESTIONS = USEFUL_QUESTIONS + NO_CONTEXT_QUESTIONS
 DEFAULT_QUESTIONS = USEFUL_QUESTIONS + REFUSAL_QUESTIONS
 
 
@@ -114,14 +124,27 @@ def main(argv: list[str] | None = None) -> int:
         help="RAG API base URL",
     )
     parser.add_argument(
+        "--suite",
+        choices=["security", "screenshots"],
+        default="security",
+        help=(
+            "security = 5 useful + 5 security refusals; "
+            "screenshots = 5 useful + 5 no_context"
+        ),
+    )
+    parser.add_argument(
         "questions",
         nargs="*",
-        help="Optional custom questions; defaults to 5 useful + 5 refusals",
+        help="Optional custom questions; use --suite for predefined sets",
     )
     args = parser.parse_args(argv)
-    return asyncio.run(
-        run(args.questions or DEFAULT_QUESTIONS, base_url=args.base_url)
-    )
+    if args.questions:
+        questions = args.questions
+    elif args.suite == "screenshots":
+        questions = SCREENSHOT_QUESTIONS
+    else:
+        questions = DEFAULT_QUESTIONS
+    return asyncio.run(run(questions, base_url=args.base_url))
 
 
 if __name__ == "__main__":
