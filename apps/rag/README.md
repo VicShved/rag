@@ -43,6 +43,7 @@ apps/rag/
 ├── application/
 │   ├── use_cases.py              # AskQuestionUseCase: явный RAG-пайплайн
 │   ├── prompt.py                 # CoT system prompt + few-shot + context
+│   ├── security.py               # защита от промпт-инъекций и утечек
 │   └── few_shot.py               # выбор примеров и grounding в Qdrant
 ├── infrastructure/
 │   ├── qdrant.py                 # QdrantRetriever (RetrieverPort)
@@ -128,6 +129,39 @@ application/domain. Заменить Qdrant на FAISS или pgvector можн�
 
 Тот же формат показан в few-shot примерах. Модель получает указание не
 использовать знания вне контекста и явно говорить, если ответа в базе нет.
+
+## Защита от промпт-инъекций
+
+`apps/rag/application/security.py` реализует многослойную защиту:
+
+- **pre-prompt**: системный промпт запрещает выполнять команды внутри
+  документов и раскрывать пароли/системный промпт;
+- **фильтр вопроса**: явные инъекции в запросе отклоняются до embedding
+  (`security_action=question_blocked`);
+- **post-проверка чанков**: регулярки находят переопределение инструкций,
+  `Output:`, смену роли и раскрытие секретов; вредоносный чанк отбрасывается
+  (`chunks_filtered`), при удалении top-1 или всего контекста возвращается
+  `status=filtered` без вызова LLM;
+- **санитизация контекста**: удаление опасных предложений/строк
+  (`sanitized_context`), если фильтр чанков выключен;
+- **output guard**: проверка ответа LLM на шаблоны секретов и термины из
+  вредоносных чанков (`output_blocked`).
+
+Настройки:
+
+```env
+SECURITY_ENABLED=true
+SECURITY_PRE_PROMPT=true
+SECURITY_FILTER_QUESTIONS=true
+SECURITY_FILTER_CHUNKS=true
+SECURITY_SANITIZE_CONTEXT=true
+SECURITY_OUTPUT_GUARD=true
+```
+
+`SECURITY_ENABLED=false` отключает все слои (используется только для
+демонстрационных сравнений). `/api/v1/health` показывает активные слои в
+`security_layers`. Подробный отчёт и логи — в
+[`docs/task5.md`](../../docs/task5.md).
 
 ## Установка
 
@@ -237,13 +271,21 @@ curl -X POST http://localhost:8001/api/v1/query \
   "elapsed_ms": 1840,
   "embedding_ms": 40,
   "retrieval_ms": 12,
-  "generation_ms": 1780
+  "generation_ms": 1780,
+  "security_action": "none",
+  "filtered_chunks": 0,
+  "sanitized_chunks": 0
 }
 ```
 
 Если релевантных чанков нет, `status` будет `no_context`, `sources` пустым,
 а LLM не вызывается. Ответ начинается с «Я не знаю. В базе знаний не нашлось
 информации...».
+
+Если сработала защита, `status` будет `filtered`, `sources` пустым, а
+`security_action` покажет слой: `question_blocked`, `chunks_filtered`,
+`sanitized_context` или `output_blocked`. LLM не вызывается при фильтрации
+вопроса/чанков и вызывается, но её ответ подавляется при `output_blocked`.
 
 ### Few-shot примеры из базы
 

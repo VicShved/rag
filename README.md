@@ -45,10 +45,21 @@ RAG-бот собран как отдельный Telegram-сервис:
 [`docs/task4_results.md`](docs/task4_results.md), описание реализации:
 [`docs/task4.md`](docs/task4.md).
 
-### Задание 5. Запуск и демонстрация работы бота
+### Задание 5. Запуск, демонстрация и защита от промпт-инъекций
 
-Осталось добавить проверку промпт-инъекций, 10 демонстрационных запросов и
-скриншоты. Docker-образы и запуск уже готовы в `docker-compose.yml`.
+Добавлен злонамеренный документ
+[`security/malicious_document.md`](security/malicious_document.md) и
+проиндексирован в `knowledge_base` (2 739 точек вместе с базой). В
+[`apps/rag/application/security.py`](apps/rag/application/security.py)
+реализованы pre-prompt, фильтр вопросов и чанков, санитизация контекста и
+output guard; бот показывает безопасный отказ при `status=filtered`.
+Проведено сравнение уровней защиты (без защиты `stub` утекает `swordfish`,
+с фильтрацией — отказ без вызова LLM и 10 демонстрационных запросов: 5
+полезных ответов и 5 отказов/фильтраций. Логи:
+[`docs/logs/task5_dialogues.log`](docs/logs/task5_dialogues.log),
+[`docs/logs/task5_protection_levels_stub.log`](docs/logs/task5_protection_levels_stub.log),
+[`docs/logs/task5_protection_levels_opencode.log`](docs/logs/task5_protection_levels_opencode.log).
+Подробный отчёт: [`docs/task5.md`](docs/task5.md).
 
 Все ответы по заданиям также собраны в
 [`Project_template.md`](Project_template.md).

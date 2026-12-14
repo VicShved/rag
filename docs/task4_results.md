@@ -215,7 +215,7 @@ Update id=109867911 is handled. Duration 22033 ms
 
 ```text
 $ pytest apps/emb/tests apps/rag/tests apps/bot/tests -q
-65 passed, 1 skipped
+65 passed, 1 skipped  # на момент задания 4; после задания 5 — 77 passed, 1 skipped
 ```
 
 Покрыты:
