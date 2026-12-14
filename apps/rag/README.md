@@ -281,6 +281,10 @@ OPENCODE_TIMEOUT_SECONDS=120
 2. `POST /api/session/{id}/generate` — передать промпт и получить текст;
 3. `DELETE /api/session/{id}` — удалить временную сессию.
 
+В Docker-контейнере сервис ходит не напрямую на host loopback, а через
+`opencode-proxy` (`host.docker.internal:49375` → `127.0.0.1:49374`), потому
+что OpenCode слушает только `127.0.0.1`.
+
 Для `RAG_ENGINE=langchain` этот провайдер не поддерживается — нужен
 `RAG_ENGINE=direct`.
 

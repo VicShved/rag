@@ -65,9 +65,11 @@ docker compose up -d --build
 
 По умолчанию RAG-сервис использует внутренний HTTP-сервер OpenCode и модель
 `deepseek-v4.1-flash`. Локально сервер доступен на `http://127.0.0.1:49374`,
-пароль читается из `~/.config/opencode/service.json`. Для контейнера
-`docker-compose` пробрасывает `host.docker.internal:49374` и монтирует этот
-файл. Для проверки без OpenCode можно поставить `LLM_PROVIDER=stub`.
+пароль читается из `~/.config/opencode/service.json`. В `docker-compose`
+поднимается `opencode-proxy`: `rag` ходит на `host.docker.internal:49375`,
+а прокси пересылает запросы на host loopback `127.0.0.1:49374`; файл
+`service.json` монтируется в контейнер. Для проверки без OpenCode можно
+поставить `LLM_PROVIDER=stub`.
 
 Локальный запуск без Docker:
 

@@ -94,7 +94,7 @@ class Settings(BaseSettings):
     llm_max_retries: int = 2
 
     # Internal OpenCode HTTP server. The local desktop/server listens on
-    # 127.0.0.1:49374; Docker uses host.docker.internal.
+    # 127.0.0.1:49374; Docker uses opencode-proxy on host.docker.internal:49375.
     opencode_base_url: str = "http://127.0.0.1:49374"
     opencode_password: SecretStr | None = None
     opencode_service_file: Path = Field(
