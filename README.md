@@ -42,8 +42,10 @@ RAG-бот собран как отдельный Telegram-сервис:
 [`apps/rag`](apps/rag/README.md) по HTTP. В RAG-ядре — Qdrant, E5,
 гибридный поиск dense + BM25, few-shot и Chain-of-Thought. Если ответа нет
 в базе, бот отвечает «Я не знаю». Демо снято на модели
-`deepseek-v4.1-flash` через OpenCode: 5 успешных диалогов и 2 отказа —
-[`docs/task4_results.md`](docs/task4_results.md), описание реализации:
+`deepseek-v4.1-flash` через OpenCode: 5 успешных диалогов и 2 отказа,
+а также 10 скриншотов общей демонстрации (5 ответов + 5 «Я не знаю») —
+[`docs/task4_results.md`](docs/task4_results.md) и
+[`docs/screenshots/`](docs/screenshots/); описание реализации:
 [`docs/task4.md`](docs/task4.md).
 
 ### Задание 5. Запуск, демонстрация и защита от промпт-инъекций
@@ -58,8 +60,6 @@ output guard; бот показывает безопасный отказ при
 с фильтрацией — отказ без вызова LLM и 10 демонстрационных запросов: 5
 полезных ответов и 5 отказов/фильтраций. Логи:
 [`docs/logs/task5_dialogues.log`](docs/logs/task5_dialogues.log),
-[`docs/logs/task5_ten_dialogues.log`](docs/logs/task5_ten_dialogues.log)
-(10 вопросов для скриншотов: 5 ответов + 5 «Я не знаю»),
 [`docs/logs/task5_protection_levels_stub.log`](docs/logs/task5_protection_levels_stub.log),
 [`docs/logs/task5_protection_levels_opencode.log`](docs/logs/task5_protection_levels_opencode.log).
 Подробный отчёт: [`docs/task5.md`](docs/task5.md).

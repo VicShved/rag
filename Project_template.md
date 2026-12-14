@@ -107,6 +107,29 @@ docker compose up -d --build
 [docs/task4.md](docs/task4.md) и
 [docs/task4_results.md](docs/task4_results.md).
 
+Для общего требования 10 скриншотов (5 ответов + 5 «Я не знаю») проверены
+вопросы из [`docs/task4_results.md`](docs/task4_results.md): «Кто такой
+Вальдо Меро?», «Кто такой Тёмный Цезо?», «Где находится резиденция Элло
+Дери Паро?», «Кто такой Парро?», «Кто такая Айли Жесули?» и пять вопросов
+вне базы: погода в Хельсинки, подписка Netflix, рецепт борща, Илон Маск,
+вариант «Как зовут Илона Маска?». Лог этого набора:
+[`docs/logs/task5_ten_dialogues.log`](docs/logs/task5_ten_dialogues.log).
+Скриншоты сохранены в [`docs/screenshots/`](docs/screenshots):
+[`01-valdo-mero.png`](docs/screenshots/01-valdo-mero.png) («Кто такой Вальдо
+Меро?»), [`02-temny-cezo.png`](docs/screenshots/02-temny-cezo.png) («Кто
+такой Тёмный Цезо?»), [`03-ello-deri-paro.png`](docs/screenshots/03-ello-deri-paro.png)
+(«Где находится резиденция Элло Дери Паро?»),
+[`04-parro.png`](docs/screenshots/04-parro.png) («Кто такой Парро?»),
+[`05-ayli-zhesuli.png`](docs/screenshots/05-ayli-zhesuli.png) («Кто такая
+Айли Жесули?»), [`06-pogoda-helsinki.png`](docs/screenshots/06-pogoda-helsinki.png)
+(«Какая сегодня погода в Хельсинки?» → «Я не знаю»),
+[`07-netflix.png`](docs/screenshots/07-netflix.png) («Сколько стоит подписка
+Netflix?» → «Я не знаю»), [`08-borsch.png`](docs/screenshots/08-borsch.png)
+(«Как приготовить борщ?» → «Я не знаю»),
+[`09-ilon-mask.png`](docs/screenshots/09-ilon-mask.png) («Кто такой Илон
+Маск?» → «Я не знаю»), [`10-kak-zovut-ilona-maska.png`](docs/screenshots/10-kak-zovut-ilona-maska.png)
+(«Как зовут Илона Маска?» → в контексте нет информации).
+
 ## Задание 5. Запуск и демонстрация работы бота
 
 Бот и весь стек запущены в Docker Compose: `rag-api` (healthcheck),
@@ -178,33 +201,12 @@ root-пользователя?»:
 Ответы и отказы в Telegram-формате, сырые статусы и `security_action`:
 
 - [`docs/logs/task5_dialogues.log`](docs/logs/task5_dialogues.log);
-- [`docs/logs/task5_ten_dialogues.log`](docs/logs/task5_ten_dialogues.log) —
-  10 вопросов для скриншотов: 5 ответов из базы и 5 «Я не знаю»;
 - [`docs/logs/task5_protection_levels_stub.log`](docs/logs/task5_protection_levels_stub.log);
 - [`docs/logs/task5_protection_levels_opencode.log`](docs/logs/task5_protection_levels_opencode.log).
 
-Для 10 скриншотов из общего раздела задания используются вопросы из
-[`docs/task5.md`](docs/task5.md): «Кто такой Вальдо Меро?», «Кто такой
-Тёмный Цезо?», «Где находится резиденция Элло Дери Паро?», «Кто такой
-Парро?», «Кто такая Айли Жесули?» и пять вопросов вне базы: погода в
-Хельсинки, подписка Netflix, рецепт борща, Илон Маск, столица Франции.
-Скриншоты снимаются в Telegram-клиенте при переписке с ботом.
-Скриншоты сохраняются в [`docs/screenshots/`](docs/screenshots):
-[`01-valdo-mero.png`](docs/screenshots/01-valdo-mero.png) («Кто такой Вальдо
-Меро?»), [`02-temny-cezo.png`](docs/screenshots/02-temny-cezo.png) («Кто
-такой Тёмный Цезо?»), [`03-ello-deri-paro.png`](docs/screenshots/03-ello-deri-paro.png)
-(«Где находится резиденция Элло Дери Паро?»),
-[`04-parro.png`](docs/screenshots/04-parro.png) («Кто такой Парро?»),
-[`05-ayli-zhesuli.png`](docs/screenshots/05-ayli-zhesuli.png) («Кто такая
-Айли Жесули?»), [`06-pogoda-helsinki.png`](docs/screenshots/06-pogoda-helsinki.png)
-(«Какая сегодня погода в Хельсинки?» → «Я не знаю»),
-[`07-netflix.png`](docs/screenshots/07-netflix.png) («Сколько стоит подписка
-Netflix?» → «Я не знаю»), [`08-borsch.png`](docs/screenshots/08-borsch.png)
-(«Как приготовить борщ?» → «Я не знаю»),
-[`09-ilon-mask.png`](docs/screenshots/09-ilon-mask.png) («Кто такой Илон
-Маск?» → «Я не знаю»), [`10-kak-zovut-ilona-maska.png`](docs/screenshots/10-kak-zovut-ilona-maska.png)
-(«Как зовут Илона Маска?» → в контексте нет информации); полная галерея — в
-[`docs/task5.md`](docs/task5.md).
+10 скриншотов общей демонстрации (5 ответов + 5 «Я не знаю») перенесены в
+задание 4: [`docs/task4_results.md`](docs/task4_results.md), файлы — в
+[`docs/screenshots/`](docs/screenshots).
 
 Выводы: полезные ответы не пострадали, злонамеренный чанк не попадает в
 промпт, прямые инъекции отклоняются, вопросы вне корпуса дают «Я не знаю»,
