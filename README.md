@@ -6,9 +6,11 @@ RAG-бот для корпоративной базы знаний QuantumForge 
 
 - [`apps/emb`](apps/emb/README.md) — построение эмбеддинг-индекса из Markdown
   в Qdrant.
-- [`apps/rag`](apps/rag/README.md) — FastAPI RAG-сервис: поиск по индексу,
-  few-shot prompting, Chain-of-Thought и ответ через OpenAI / YandexGPT /
-  локальную модель.
+- [`apps/rag`](apps/rag/README.md) — FastAPI RAG-сервис: гибридный поиск
+  по Qdrant, few-shot prompting, Chain-of-Thought и ответ через OpenAI /
+  YandexGPT / локальную модель.
+- [`apps/bot`](apps/bot/README.md) — Telegram-интерфейс на aiogram 3;
+  вызывает RAG-сервис по HTTP.
 
 ## Документация по заданиям
 
@@ -35,53 +37,66 @@ Qdrant и pgvector. Для production выбраны Qdrant и локальна�
 
 ### Задание 4. Реализация RAG-бота
 
-RAG-сервис находится в [`apps/rag`](apps/rag/README.md): поиск по Qdrant,
-few-shot prompting, Chain-of-Thought и ответ через OpenAI / YandexGPT /
-локальную модель. Отчёт по заданию будет добавлен после проверки сценариев.
+RAG-бот собран как отдельный Telegram-сервис:
+[`apps/bot`](apps/bot/README.md) на aiogram 3 ходит в
+[`apps/rag`](apps/rag/README.md) по HTTP. В RAG-ядре — Qdrant, E5,
+гибридный поиск dense + BM25, few-shot и Chain-of-Thought. Если ответа нет
+в базе, бот отвечает «Я не знаю». Логи 5 успешных диалогов и 2 отказов:
+[`docs/task4.md`](docs/task4.md).
 
 ### Задание 5. Запуск и демонстрация работы бота
 
-Будут добавлены Docker-образ, сценарии запуска, проверка промпт-инъекций и
-логи 10 запросов. Пока сервисы запускаются по инструкции из быстрого старта.
+Осталось добавить проверку промпт-инъекций, 10 демонстрационных запросов и
+скриншоты. Docker-образы и запуск уже готовы в `docker-compose.yml`.
 
 Все ответы по заданиям также собраны в
 [`Project_template.md`](Project_template.md).
 
 ## Быстрый старт
 
-Поднять Qdrant:
+Полный стек в Docker (Qdrant, индекс, RAG, Telegram-бот):
 
 ```bash
-docker compose up -d qdrant
+cp .env.example .env
+# впишите TELEGRAM_BOT_TOKEN от BotFather
+docker compose up -d --build
 ```
 
-Создать окружение и установить зависимости:
+`LLM_PROVIDER=stub` работает без ключей и подходит для проверки пайплайна.
+Для полноценных ответов поставьте `LLM_PROVIDER=openai` и `OPENAI_API_KEY`
+или `LLM_PROVIDER=local` с Ollama/vLLM.
+
+Локальный запуск без Docker:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r apps/emb/requirements.txt -r apps/rag/requirements.txt
+pip install -r apps/bot/requirements.txt
 cp apps/emb/.env.example apps/emb/.env
 cp apps/rag/.env.example apps/rag/.env
+cp apps/bot/.env.example apps/bot/.env
 ```
 
-Построить индекс в Qdrant:
+Поднять Qdrant и восстановить индекс:
 
 ```bash
-python -m apps.emb.build_index --paths knowledge_base --collection knowledge_base
+docker compose up -d qdrant
+python scripts/restore_qdrant.py index/knowledge_base.json.gz --replace
 ```
 
-Проверить поиск без LLM:
-
-```bash
-python scripts/query_index.py "Кто такой Вальдо Меро?" --top-k 3
-```
-
-Запустить RAG-сервис:
+Запустить RAG-сервис и бота в двух терминалах:
 
 ```bash
 uvicorn apps.rag.api:app --port 8001
+python -m apps.bot.main
 ```
 
-Подробности, архитектура и примеры запросов — в
-[`apps/rag/README.md`](apps/rag/README.md).
+Проверить логи диалогов без Telegram:
+
+```bash
+python scripts/demo_bot_dialogues.py
+```
+
+Подробности — в [`apps/rag/README.md`](apps/rag/README.md) и
+[`apps/bot/README.md`](apps/bot/README.md).

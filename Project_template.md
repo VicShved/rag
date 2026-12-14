@@ -75,7 +75,32 @@ Top-1 для контрольных запросов: «Кто такой Вал
 
 ## Задание 4. Реализация RAG-бота
 
-_Заполняется после выполнения задания._
+Бот реализован отдельным Telegram-сервисом
+[`apps/bot`](apps/bot/README.md) на **aiogram 3**. Он ходит в RAG-ядро
+[`apps/rag`](apps/rag/README.md) по HTTP, поэтому retrieval и промптинг
+не зависят от Telegram.
+
+- Команды: `/start`, `/help`, `/ask`, `/id`; обычный текст тоже вопрос.
+- Показ `typing…`, источники под ответом, разбиение длинных сообщений,
+  rate limit и whitelist чатов.
+- RAG: E5-small + Qdrant, гибридный поиск dense + BM25, few-shot и
+  Chain-of-Thought.
+- Для мусорных вопросов лексический фильтр не находит совпадений, LLM не
+  вызывается и бот отвечает **«Я не знаю»**.
+- LLM: `LLM_PROVIDER=stub` для демо без ключей, также поддержаны
+  OpenAI, локальный OpenAI-совместимый сервер и YandexGPT.
+
+Логи 5 успешных диалогов и 2 отказов «Я не знаю» —
+в [docs/task4.md](docs/task4.md). Запуск:
+
+```bash
+cp .env.example .env
+# TELEGRAM_BOT_TOKEN=...
+docker compose up -d --build
+```
+
+Подробнее: [apps/bot/README.md](apps/bot/README.md) и
+[docs/task4.md](docs/task4.md).
 
 ## Задание 5. Запуск и демонстрация работы бота
 
