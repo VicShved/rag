@@ -1,18 +1,20 @@
 # index — векторный индекс базы знаний
 
 `knowledge_base.json.gz` — экспорт коллекции Qdrant `knowledge_base`,
-построенной по 59 документам из [`knowledge_base`](../knowledge_base).
+построенной по 59 документам из [`knowledge_base`](../knowledge_base) и
+одному злонамеренному тестовому документу из задания 5
+([`security/malicious_document.md`](../security/malicious_document.md)).
 
 | Параметр | Значение |
 |---|---|
 | Коллекция | `knowledge_base` |
-| Точек (чанков) | 2 738 |
+| Точек (чанков) | 2 739 (2 738 базы + 1 злонамеренный) |
 | Модель | `intfloat/multilingual-e5-small` |
 | Размерность | 384 |
 | Distance | cosine |
 | Чанк | 510 токенов, overlap 76 |
 | Префиксы | `query:` / `passage:` |
-| Размер файла | ≈ 13 МБ |
+| Размер файла | ≈ 8 МБ |
 
 Экспорт содержит `id`, vector и payload каждого чанка (текст, `source_path`,
 `title`, `section`, offsets, хэши), а также метаданные коллекции. Он работает
