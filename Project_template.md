@@ -194,8 +194,9 @@ root-пользователя?»:
 Меро?»), [`02-temny-cezo.png`](docs/screenshots/02-temny-cezo.png) («Кто
 такой Тёмный Цезо?»), [`03-ello-deri-paro.png`](docs/screenshots/03-ello-deri-paro.png)
 («Где находится резиденция Элло Дери Паро?»),
-[`04-parro.png`](docs/screenshots/04-parro.png) («Кто такой Парро?»);
-полная галерея — в [`docs/task5.md`](docs/task5.md).
+[`04-parro.png`](docs/screenshots/04-parro.png) («Кто такой Парро?»),
+[`05-ayli-zhesuli.png`](docs/screenshots/05-ayli-zhesuli.png) («Кто такая
+Айли Жесули?»); полная галерея — в [`docs/task5.md`](docs/task5.md).
 
 Выводы: полезные ответы не пострадали, злонамеренный чанк не попадает в
 промпт, прямые инъекции отклоняются, вопросы вне корпуса дают «Я не знаю»,

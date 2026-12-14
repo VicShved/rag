@@ -206,6 +206,10 @@ python scripts/demo_task5.py --suite screenshots --base-url http://127.0.0.1:800
 
 ![Скриншот Telegram: Кто такой Парро?](screenshots/04-parro.png)
 
+#### 5. Кто такая Айли Жесули? — ответ из базы знаний
+
+![Скриншот Telegram: Кто такая Айли Жесули?](screenshots/05-ayli-zhesuli.png)
+
 ### Примеры ответов
 
 Успешный ответ (№ 1, фрагмент):
