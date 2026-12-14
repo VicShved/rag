@@ -90,8 +90,9 @@ Top-1 для контрольных запросов: «Кто такой Вал
 - LLM: `LLM_PROVIDER=stub` для демо без ключей, также поддержаны
   OpenAI, локальный OpenAI-совместимый сервер и YandexGPT.
 
-Логи 5 успешных диалогов и 2 отказов «Я не знаю» —
-в [docs/task4.md](docs/task4.md). Запуск:
+Результаты прогона (5 успешных диалогов, 2 отказа «Я не знаю», сырой лог и
+проверка Telegram) — в [docs/task4_results.md](docs/task4_results.md).
+Описание реализации — в [docs/task4.md](docs/task4.md). Запуск:
 
 ```bash
 cp .env.example .env
@@ -99,8 +100,9 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Подробнее: [apps/bot/README.md](apps/bot/README.md) и
-[docs/task4.md](docs/task4.md).
+Подробнее: [apps/bot/README.md](apps/bot/README.md),
+[docs/task4.md](docs/task4.md) и
+[docs/task4_results.md](docs/task4_results.md).
 
 ## Задание 5. Запуск и демонстрация работы бота
 
