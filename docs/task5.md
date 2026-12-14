@@ -222,6 +222,10 @@ python scripts/demo_task5.py --suite screenshots --base-url http://127.0.0.1:800
 
 ![Скриншот Telegram: Как приготовить борщ?](screenshots/08-borsch.png)
 
+#### 9. Кто такой Илон Маск? — ответ «Я не знаю»
+
+![Скриншот Telegram: Кто такой Илон Маск?](screenshots/09-ilon-mask.png)
+
 ### Примеры ответов
 
 Успешный ответ (№ 1, фрагмент):
