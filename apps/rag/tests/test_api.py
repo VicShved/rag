@@ -154,13 +154,13 @@ def test_health_does_not_load_models(tmp_path: Path) -> None:
     assert payload["default_collection"] == "knowledge_base"
 
 
-def test_app_starts_without_llm_api_key(tmp_path: Path) -> None:
+def test_app_starts_without_llm_credentials(tmp_path: Path) -> None:
     # The pipeline (and therefore the LLM client) is lazy: health must work
-    # even when OPENAI_API_KEY is not configured yet.
+    # even when OpenCode/OpenAI credentials are not available yet.
     app = create_app(settings=make_settings(tmp_path))
 
     with TestClient(app) as client:
         response = client.get("/api/v1/health")
 
     assert response.status_code == 200
-    assert response.json()["llm_provider"] == "openai"
+    assert response.json()["llm_provider"] == "opencode"

@@ -63,9 +63,11 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-`LLM_PROVIDER=stub` работает без ключей и подходит для проверки пайплайна.
-Для полноценных ответов поставьте `LLM_PROVIDER=openai` и `OPENAI_API_KEY`
-или `LLM_PROVIDER=local` с Ollama/vLLM.
+По умолчанию RAG-сервис использует внутренний HTTP-сервер OpenCode и модель
+`deepseek-v4.1-flash`. Локально сервер доступен на `http://127.0.0.1:49374`,
+пароль читается из `~/.config/opencode/service.json`. Для контейнера
+`docker-compose` пробрасывает `host.docker.internal:49374` и монтирует этот
+файл. Для проверки без OpenCode можно поставить `LLM_PROVIDER=stub`.
 
 Локальный запуск без Docker:
 

@@ -149,6 +149,8 @@ class RagContainer:
     # ------------------------------------------------------------------
 
     def llm_display_model(self) -> str:
+        if self.settings.llm_provider == "opencode":
+            return self.settings.opencode_model
         if self.settings.llm_provider == "local":
             return self.settings.local_llm_model
         if self.settings.llm_provider == "yandex":

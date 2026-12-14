@@ -6,6 +6,7 @@ All values can be overridden with environment variables or with
 
 from __future__ import annotations
 
+import json
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -83,12 +84,30 @@ class Settings(BaseSettings):
     rag_engine: Literal["direct", "langchain"] = "direct"
 
     # LLM
-    llm_provider: Literal["openai", "yandex", "local", "stub"] = "openai"
+    llm_provider: Literal["opencode", "openai", "yandex", "local", "stub"] = (
+        "opencode"
+    )
     llm_model: str = "gpt-4o-mini"
     llm_temperature: float = 0.0
     llm_max_tokens: int = 1200
     llm_timeout_seconds: float = 60.0
     llm_max_retries: int = 2
+
+    # Internal OpenCode HTTP server. The local desktop/server listens on
+    # 127.0.0.1:49374; Docker uses host.docker.internal.
+    opencode_base_url: str = "http://127.0.0.1:49374"
+    opencode_password: SecretStr | None = None
+    opencode_service_file: Path = Field(
+        default_factory=lambda: Path.home()
+        / ".config"
+        / "opencode"
+        / "service.json"
+    )
+    opencode_model: str = "deepseek-v4.1-flash"
+    opencode_provider: str = "opencode-go"
+    opencode_agent: str | None = None
+    opencode_variant: str | None = None
+    opencode_timeout_seconds: float = 120.0
 
     # OpenAI
     openai_api_key: SecretStr | None = None
@@ -137,6 +156,25 @@ class Settings(BaseSettings):
     @property
     def resolved_few_shot_examples_path(self) -> Path:
         return self.resolve_path(self.few_shot_examples_path)
+
+    @property
+    def resolved_opencode_service_file(self) -> Path:
+        return self.resolve_path(self.opencode_service_file)
+
+    @property
+    def opencode_password_value(self) -> str | None:
+        if self.opencode_password:
+            value = self.opencode_password.get_secret_value()
+            if value:
+                return value
+
+        path = self.resolved_opencode_service_file
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        value = data.get("password") if isinstance(data, dict) else None
+        return str(value) if value else None
 
     @property
     def openai_api_key_value(self) -> str | None:

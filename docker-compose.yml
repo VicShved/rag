@@ -28,9 +28,17 @@ services:
       QDRANT_API_KEY: ${QDRANT_API_KEY:-}
       RETRIEVAL_MODE: ${RETRIEVAL_MODE:-hybrid}
       RETRIEVAL_DEFAULT_TOP_K: ${RAG_TOP_K:-6}
-      LLM_PROVIDER: ${LLM_PROVIDER:-stub}
+      LLM_PROVIDER: ${LLM_PROVIDER:-opencode}
       LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
       LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0}
+      OPENCODE_BASE_URL: ${OPENCODE_BASE_URL:-http://host.docker.internal:49374}
+      OPENCODE_MODEL: ${OPENCODE_MODEL:-deepseek-v4.1-flash}
+      OPENCODE_PROVIDER: ${OPENCODE_PROVIDER:-opencode-go}
+      OPENCODE_TIMEOUT_SECONDS: ${OPENCODE_TIMEOUT_SECONDS:-120}
+      OPENCODE_AGENT: ${OPENCODE_AGENT:-}
+      OPENCODE_VARIANT: ${OPENCODE_VARIANT:-}
+      OPENCODE_SERVICE_FILE: /app/opencode-service.json
+      OPENCODE_PASSWORD: ${OPENCODE_PASSWORD:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
       LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
@@ -38,8 +46,11 @@ services:
       YANDEX_API_KEY: ${YANDEX_API_KEY:-}
       YANDEX_FOLDER_ID: ${YANDEX_FOLDER_ID:-}
       FEW_SHOT_ENABLED: ${FEW_SHOT_ENABLED:-true}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - rag_models:/app/apps/emb/data/models
+      - ${HOME}/.config/opencode/service.json:/app/opencode-service.json:ro
     ports:
       - "8001:8001"
     depends_on:

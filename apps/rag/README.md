@@ -259,6 +259,31 @@ curl http://localhost:8001/api/v1/health
 
 ## LLM-провайдеры
 
+### OpenCode (внутренний HTTP-сервер)
+
+По умолчанию используется локальный сервер OpenCode:
+
+```env
+LLM_PROVIDER=opencode
+OPENCODE_BASE_URL=http://127.0.0.1:49374
+OPENCODE_MODEL=deepseek-v4.1-flash
+OPENCODE_PROVIDER=opencode-go
+OPENCODE_TIMEOUT_SECONDS=120
+```
+
+Пароль берётся из `OPENCODE_PASSWORD`, а если он не задан — из
+`~/.config/opencode/service.json`. Авторизация — HTTP Basic
+(`opencode:<password>`).
+
+Адаптер работает не через OpenAI API, а через HTTP API OpenCode:
+
+1. `POST /api/session` — создать сессию с моделью `deepseek-v4.1-flash`;
+2. `POST /api/session/{id}/generate` — передать промпт и получить текст;
+3. `DELETE /api/session/{id}` — удалить временную сессию.
+
+Для `RAG_ENGINE=langchain` этот провайдер не поддерживается — нужен
+`RAG_ENGINE=direct`.
+
 ### OpenAI
 
 ```env

@@ -1,8 +1,8 @@
 """LLM adapters.
 
-OpenAI, YandexGPT and a local OpenAI-compatible server are supported. All
-LangChain chat models are wrapped behind ``ChatModelPort`` so the application
-layer never imports LangChain.
+The internal OpenCode HTTP server, OpenAI, YandexGPT and a local
+OpenAI-compatible server are supported. All adapters implement
+``ChatModelPort`` so the application layer never depends on a concrete SDK.
 """
 
 from __future__ import annotations
@@ -170,6 +170,186 @@ class StubChatModel(ChatModelPort):
         return value.strip()
 
 
+class OpenCodeChatModel(ChatModelPort):
+    """Calls the internal OpenCode HTTP server (not OpenAI-compatible).
+
+    Flow for each generation:
+    1. ``POST /api/session`` with the selected model;
+    2. ``POST /api/session/{id}/generate`` with the flattened chat prompt;
+    3. ``DELETE /api/session/{id}`` to clean up.
+    """
+
+    provider = "opencode"
+
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        password: str,
+        model_name: str,
+        provider_id: str,
+        agent: str | None = None,
+        variant: str | None = None,
+        timeout: float = 120.0,
+        client: Any = None,
+    ) -> None:
+        import httpx
+
+        self.model_name = model_name
+        self._provider_id = provider_id
+        self._agent = agent
+        self._variant = variant
+        self._owns_client = client is None
+        self._client = client or httpx.Client(
+            base_url=base_url.rstrip("/"),
+            auth=("opencode", password),
+            timeout=timeout,
+        )
+
+    def close(self) -> None:
+        if self._owns_client:
+            self._client.close()
+
+    def generate(self, messages: Sequence[ChatMessage]) -> LLMGeneration:
+        prompt = self._messages_to_prompt(messages)
+        session_id: str | None = None
+        try:
+            session_body: dict[str, Any] = {
+                "title": "rag-query",
+                "model": {
+                    "id": self.model_name,
+                    "providerID": self._provider_id,
+                },
+            }
+            if self._agent:
+                session_body["agent"] = self._agent
+            if self._variant:
+                session_body["model"]["variant"] = self._variant
+
+            session_payload = self._request_json("POST", "/api/session", session_body)
+            session_id = self._extract_session_id(session_payload)
+            if not session_id:
+                raise LLMGenerationError(
+                    "OpenCode session creation returned no session id"
+                )
+
+            payload = self._request_json(
+                "POST",
+                f"/api/session/{session_id}/generate",
+                {"prompt": prompt},
+            )
+            data = payload.get("data") if isinstance(payload, dict) else None
+            if not isinstance(data, dict):
+                raise LLMGenerationError(
+                    "OpenCode generate returned an unexpected response"
+                )
+
+            text = str(data.get("text") or "").strip()
+            if not text:
+                raise LLMGenerationError("OpenCode returned an empty answer")
+
+            tokens = data.get("tokens") or {}
+            usage: dict[str, int] = {}
+            for source_key, target_key in (
+                ("input", "input_tokens"),
+                ("output", "output_tokens"),
+                ("reasoning", "reasoning_tokens"),
+            ):
+                if source_key in tokens:
+                    try:
+                        usage[target_key] = int(tokens.get(source_key) or 0)
+                    except (TypeError, ValueError):
+                        pass
+
+            return LLMGeneration(
+                text=text,
+                model=self.model_name,
+                usage=usage,
+                finish_reason="stop",
+            )
+        finally:
+            if session_id:
+                try:
+                    self._client.delete(f"/api/session/{session_id}")
+                except Exception:  # noqa: BLE001 - cleanup is best-effort
+                    pass
+
+    def _request_json(
+        self,
+        method: str,
+        path: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        import httpx
+
+        try:
+            response = self._client.request(method, path, json=payload)
+        except httpx.TimeoutException as exc:
+            raise LLMGenerationError(
+                f"OpenCode request timed out: {method} {path}"
+            ) from exc
+        except httpx.RequestError as exc:
+            raise LLMGenerationError(
+                f"OpenCode server is unavailable: {exc}"
+            ) from exc
+
+        if response.status_code == 401:
+            raise LLMConfigurationError(
+                "OpenCode authentication failed; check OPENCODE_PASSWORD "
+                "or OPENCODE_SERVICE_FILE"
+            )
+        if response.status_code >= 400:
+            raise LLMGenerationError(
+                f"OpenCode {method} {path} failed "
+                f"({response.status_code}): {self._error_detail(response)}"
+            )
+
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise LLMGenerationError("OpenCode returned invalid JSON") from exc
+        if not isinstance(data, dict):
+            raise LLMGenerationError("OpenCode returned an unexpected JSON payload")
+        return data
+
+    @staticmethod
+    def _error_detail(response: Any) -> str:
+        try:
+            payload = response.json()
+        except ValueError:
+            return response.text[:300]
+        if isinstance(payload, dict):
+            message = payload.get("message") or payload.get("_tag")
+            if message:
+                return str(message)
+        return str(payload)[:300]
+
+    @staticmethod
+    def _extract_session_id(payload: Any) -> str | None:
+        if not isinstance(payload, dict):
+            return None
+        data = payload.get("data")
+        if isinstance(data, dict):
+            session_id = data.get("id")
+            if session_id:
+                return str(session_id)
+        session_id = payload.get("id")
+        return str(session_id) if session_id else None
+
+    @staticmethod
+    def _messages_to_prompt(messages: Sequence[ChatMessage]) -> str:
+        labels = {
+            "system": "Системные инструкции",
+            "user": "Сообщение пользователя",
+            "assistant": "Ответ ассистента",
+        }
+        parts: list[str] = []
+        for message in messages:
+            label = labels.get(message.role, message.role)
+            parts.append(f"### {label}\n{message.content.strip()}")
+        return "\n\n".join(parts)
+
+
 def _create_langchain_stub() -> Any:
     """Create a LangChain-compatible version of the offline stub."""
 
@@ -221,6 +401,8 @@ def create_chat_model(settings: Settings) -> ChatModelPort:
             provider="stub",
             model_name="stub-extractive",
         )
+    if provider == "opencode":
+        return _create_opencode(settings)
     if provider == "openai":
         return _create_openai(settings, local=False)
     if provider == "local":
@@ -228,6 +410,28 @@ def create_chat_model(settings: Settings) -> ChatModelPort:
     if provider == "yandex":
         return _create_yandex(settings)
     raise LLMConfigurationError(f"unsupported LLM provider: {provider}")
+
+
+def _create_opencode(settings: Settings) -> ChatModelPort:
+    password = settings.opencode_password_value
+    if not password:
+        raise LLMConfigurationError(
+            "OpenCode password is not configured: set OPENCODE_PASSWORD "
+            "or ensure the service file exists at "
+            f"{settings.resolved_opencode_service_file}"
+        )
+
+    agent = (settings.opencode_agent or "").strip() or None
+    variant = (settings.opencode_variant or "").strip() or None
+    return OpenCodeChatModel(
+        base_url=settings.opencode_base_url,
+        password=password,
+        model_name=settings.opencode_model,
+        provider_id=settings.opencode_provider,
+        agent=agent,
+        variant=variant,
+        timeout=settings.opencode_timeout_seconds,
+    )
 
 
 def _create_openai(settings: Settings, *, local: bool) -> ChatModelPort:
