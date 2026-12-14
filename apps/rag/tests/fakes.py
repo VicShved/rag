@@ -55,6 +55,7 @@ class FakeRetriever:
         query_vector: Sequence[float],
         top_k: int,
         *,
+        query_text: str | None = None,
         score_threshold: float | None = None,
         filters: Mapping[str, MetadataValue] | None = None,
     ) -> list[RetrievedChunk]:
@@ -65,6 +66,7 @@ class FakeRetriever:
                 "collection": collection,
                 "vector": list(query_vector),
                 "top_k": top_k,
+                "query_text": query_text,
                 "score_threshold": score_threshold,
                 "filters": filters,
             }

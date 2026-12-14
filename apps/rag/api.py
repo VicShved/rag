@@ -224,6 +224,7 @@ def health(
         "llm_model": container.llm_display_model(),
         "vector_store": settings.vector_store,
         "qdrant_url": settings.qdrant_url,
+        "retrieval_mode": settings.retrieval_mode,
         "default_collection": settings.default_collection,
         "embedding_model": settings.default_embedding_model,
         "few_shot_enabled": settings.few_shot_enabled,

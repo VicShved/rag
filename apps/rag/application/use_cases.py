@@ -26,8 +26,9 @@ from apps.rag.domain import (
 LOGGER = logging.getLogger(__name__)
 
 NO_CONTEXT_ANSWER = (
-    "В базе знаний не найдено релевантных фрагментов для ответа на этот вопрос. "
-    "Уточните формулировку или проверьте, что индекс построен и коллекция не пуста."
+    "Я не знаю. В базе знаний не найдено релевантных фрагментов для ответа "
+    "на этот вопрос. Уточните формулировку или проверьте, что индекс построен "
+    "и коллекция не пуста."
 )
 
 
@@ -129,6 +130,7 @@ class AskQuestionUseCase:
                 command.collection,
                 query_vector,
                 top_k,
+                query_text=question,
                 score_threshold=score_threshold,
                 filters=command.filters,
             )

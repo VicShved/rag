@@ -40,8 +40,17 @@ class Settings(BaseSettings):
     default_collection: str = "knowledge_base"
 
     # Retrieval
-    retrieval_default_top_k: int = 4
+    # hybrid = dense Qdrant + in-process BM25 with Reciprocal Rank Fusion.
+    retrieval_mode: Literal["dense", "hybrid"] = "hybrid"
+    retrieval_default_top_k: int = 6
     retrieval_max_top_k: int = 20
+    hybrid_dense_candidates: int = 30
+    hybrid_lexical_candidates: int = 30
+    hybrid_rrf_k: int = 60
+    # Dense ranking is the primary signal; BM25 is used for gating and a
+    # small boost of exact lexical matches.
+    hybrid_dense_weight: float = 5.0
+    hybrid_lexical_weight: float = 0.3
     score_threshold: float | None = None
 
     # Embeddings: must match the model used by apps/emb for the collection

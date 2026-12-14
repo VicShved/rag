@@ -76,6 +76,7 @@ class DomainLangChainRetriever(BaseRetriever):
             self.collection,
             vector,
             self.top_k,
+            query_text=query,
             score_threshold=self.score_threshold,
             filters=self.filters,
         )

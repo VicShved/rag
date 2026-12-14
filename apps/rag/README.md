@@ -1,7 +1,7 @@
 # rag — сервис Retrieval-Augmented Generation
 
 FastAPI-сервис, который принимает вопрос пользователя, считает эмбеддинг тем
-же энкодером, что и `apps/emb`, ищет ближайшие чанки в Qdrant, собирает
+же энкодером, что и `apps/emb`, ищет чанки в Qdrant (dense + BM25), собирает
 few-shot + Chain-of-Thought промпт, отправляет его в LLM и возвращает ответ
 вместе с источниками.
 
@@ -19,7 +19,7 @@ POST /api/v1/query
  │                                                          │
  │ 1. collection_spec()  ──► модель, размерность, normalize │
  │ 2. embed_query()      ──► тот же энкодер, что у apps/emb │
- │ 3. retrieve()         ──► top-k чанков из Qdrant         │
+ │ 3. retrieve()         ──► dense + BM25 → RRF → Qdrant    │
  │ 4. few-shot           ──► 1–2 примера из реальных чанков │
  │ 5. PromptBuilder      ──► system + few-shot + context    │
  │ 6. ChatModelPort      ──► OpenAI / YandexGPT / local     │
@@ -195,7 +195,7 @@ curl -X POST http://localhost:8001/api/v1/query \
   -d '{
     "question": "Кто такой Вальдо Меро?",
     "collection": "knowledge_base",
-    "top_k": 4,
+    "top_k": 6,
     "score_threshold": 0.2
   }'
 ```
@@ -206,7 +206,7 @@ curl -X POST http://localhost:8001/api/v1/query \
 |---|---|
 | `question` | текст вопроса, до 4000 символов |
 | `collection` | имя коллекции, по умолчанию `knowledge_base` |
-| `top_k` | сколько чанков достать, по умолчанию 4 |
+| `top_k` | сколько чанков достать, по умолчанию 6 |
 | `score_threshold` | минимальная similarity для cosine |
 | `filters` | точные фильтры по metadata, например `{"source_path": "..."}` |
 
@@ -242,7 +242,8 @@ curl -X POST http://localhost:8001/api/v1/query \
 ```
 
 Если релевантных чанков нет, `status` будет `no_context`, `sources` пустым,
-а LLM не вызывается.
+а LLM не вызывается. Ответ начинается с «Я не знаю. В базе знаний не нашлось
+информации...».
 
 ### Few-shot примеры из базы
 
@@ -296,6 +297,25 @@ RAG_ENGINE=langchain
 
 Для настоящего `RetrievalQA` нужен `langchain-classic`; без него сервис
 автоматически использует современный `create_retrieval_chain`.
+
+## Гибридный поиск
+
+По умолчанию `RETRIEVAL_MODE=hybrid`:
+
+1. dense top-30 из Qdrant с E5;
+2. BM25 top-30 по payload `text` той же коллекции (ленивый кеш);
+3. лексический gate: если в вопросе 2+ содержательных токена, нужно
+   совпадение минимум двух; иначе результат пустой;
+4. weighted RRF: dense 5.0, lexical 0.3;
+5. `status=no_context` и ответ «Я не знаю», если ничего не найдено.
+
+BM25 использует Snowball-стеммер для русского, стоп-слова и общие глаголы.
+Это отсекает вопросы вне корпуса, на которые dense-поиск всё равно возвращал
+чанки со скором ~0.78. Для отладки можно вернуть чисто dense-режим:
+
+```env
+RETRIEVAL_MODE=dense
+```
 
 ## Векторная база
 

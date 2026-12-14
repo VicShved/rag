@@ -19,6 +19,10 @@ transformers>=4.41,<5
 qdrant-client>=1.20,<2
 numpy>=1.26,<3
 
+# Hybrid retrieval: BM25 + light Russian stemming
+rank-bm25>=0.2,<1
+snowballstemmer>=2.2,<3
+
 # YandexGPT support. Install this extra or remove it if you use OpenAI/local.
 yandexcloud>=0.300,<1
 

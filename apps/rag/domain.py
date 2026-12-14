@@ -210,6 +210,7 @@ class RetrieverPort(Protocol):
         query_vector: Sequence[float],
         top_k: int,
         *,
+        query_text: str | None = None,
         score_threshold: float | None = None,
         filters: Mapping[str, MetadataValue] | None = None,
     ) -> list[RetrievedChunk]:
