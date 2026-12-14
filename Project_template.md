@@ -91,8 +91,10 @@ Top-1 для контрольных запросов: «Кто такой Вал
   `deepseek-v4.1-flash` (`LLM_PROVIDER=opencode`); также поддержаны
   `stub`, OpenAI, локальный OpenAI-совместимый сервер и YandexGPT.
 
-Результаты прогона (5 успешных диалогов, 2 отказа «Я не знаю», сырой лог и
-проверка Telegram) — в [docs/task4_results.md](docs/task4_results.md).
+Демо-прогон выполнен на реальной модели **`deepseek-v4.1-flash`** через
+OpenCode (не на `stub`): 5 успешных диалогов с шагами CoT и источниками,
+2 отказа «Я не знаю», сырой лог и проверка Telegram — в
+[docs/task4_results.md](docs/task4_results.md).
 Описание реализации — в [docs/task4.md](docs/task4.md). Запуск:
 
 ```bash

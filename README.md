@@ -41,7 +41,8 @@ RAG-бот собран как отдельный Telegram-сервис:
 [`apps/bot`](apps/bot/README.md) на aiogram 3 ходит в
 [`apps/rag`](apps/rag/README.md) по HTTP. В RAG-ядре — Qdrant, E5,
 гибридный поиск dense + BM25, few-shot и Chain-of-Thought. Если ответа нет
-в базе, бот отвечает «Я не знаю». Результаты 5 успешных диалогов и 2 отказов:
+в базе, бот отвечает «Я не знаю». Демо снято на модели
+`deepseek-v4.1-flash` через OpenCode: 5 успешных диалогов и 2 отказа —
 [`docs/task4_results.md`](docs/task4_results.md), описание реализации:
 [`docs/task4.md`](docs/task4.md).
 
