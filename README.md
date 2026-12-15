@@ -16,10 +16,11 @@ RAG-бот для корпоративной базы знаний QuantumForge 
 
 ### Задание 1. Исследование моделей и инфраструктуры
 
-Сравнены локальные и облачные LLM, модели эмбеддингов, ChromaDB, FAISS,
-Qdrant и pgvector. Для production выбраны Qdrant и локальная BGE-M3, для
-пилота — компактная модель эмбеддингов на CPU. Подробный отчёт:
-[`docs/task1.md`](docs/task1.md).
+Сравнены локальные и облачные LLM (русский и английский), модели
+эмбеддингов, ChromaDB, FAISS, Qdrant и pgvector. Выбраны Qdrant, локальная
+модель эмбеддингов `intfloat/multilingual-e5-small` на CPU (не требует GPU)
+и облачная LLM `deepseek-v4.1-flash` через OpenCode; локальная LLM оставлена
+как fallback. Подробный отчёт: [`docs/task1.md`](docs/task1.md).
 
 ### Задание 2. Подготовка базы знаний
 
