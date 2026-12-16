@@ -19,8 +19,10 @@ RAG-бот для корпоративной базы знаний QuantumForge 
 Сравнены локальные и облачные LLM (русский и английский), модели
 эмбеддингов, ChromaDB, FAISS, Qdrant и pgvector. Выбраны Qdrant, локальная
 модель эмбеддингов `intfloat/multilingual-e5-small` на CPU (не требует GPU)
-и облачная LLM `deepseek-v4.1-flash` через OpenCode; локальная LLM оставлена
-как fallback. Подробный отчёт: [`docs/task1.md`](docs/task1.md).
+и облачная LLM (API); локальная LLM оставлена как fallback. В конкретной
+реализации подключена облачная модель `deepseek-v4.1-flash` через OpenCode,
+так как есть активная подписка OpenCode. Подробный отчёт:
+[`docs/task1.md`](docs/task1.md).
 
 ### Задание 2. Подготовка базы знаний
 
