@@ -1,0 +1,142 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    container_name: rag-qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"   # REST API and web UI
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    environment:
+      QDRANT__LOG_LEVEL: INFO
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  rag:
+    build:
+      context: .
+      dockerfile: apps/rag/Dockerfile
+    container_name: rag-api
+    restart: unless-stopped
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      RETRIEVAL_MODE: ${RETRIEVAL_MODE:-hybrid}
+      RETRIEVAL_DEFAULT_TOP_K: ${RAG_TOP_K:-6}
+      LLM_PROVIDER: ${LLM_PROVIDER:-opencode}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0}
+      OPENCODE_BASE_URL: ${OPENCODE_BASE_URL:-http://host.docker.internal:49375}
+      OPENCODE_MODEL: ${OPENCODE_MODEL:-deepseek-v4.1-flash}
+      OPENCODE_PROVIDER: ${OPENCODE_PROVIDER:-opencode-go}
+      OPENCODE_TIMEOUT_SECONDS: ${OPENCODE_TIMEOUT_SECONDS:-120}
+      OPENCODE_AGENT: ${OPENCODE_AGENT:-}
+      OPENCODE_VARIANT: ${OPENCODE_VARIANT:-}
+      OPENCODE_SERVICE_FILE: /app/opencode-service.json
+      OPENCODE_PASSWORD: ${OPENCODE_PASSWORD:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-qwen2.5:7b}
+      YANDEX_API_KEY: ${YANDEX_API_KEY:-}
+      YANDEX_FOLDER_ID: ${YANDEX_FOLDER_ID:-}
+      FEW_SHOT_ENABLED: ${FEW_SHOT_ENABLED:-true}
+      SECURITY_ENABLED: ${SECURITY_ENABLED:-true}
+      SECURITY_PRE_PROMPT: ${SECURITY_PRE_PROMPT:-true}
+      SECURITY_FILTER_QUESTIONS: ${SECURITY_FILTER_QUESTIONS:-true}
+      SECURITY_FILTER_CHUNKS: ${SECURITY_FILTER_CHUNKS:-true}
+      SECURITY_SANITIZE_CONTEXT: ${SECURITY_SANITIZE_CONTEXT:-true}
+      SECURITY_OUTPUT_GUARD: ${SECURITY_OUTPUT_GUARD:-true}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Reuse the local embedding cache when present; on a fresh clone Docker
+      # creates the directory and the model is downloaded on first request.
+      - ./apps/emb/data/models:/app/apps/emb/data/models
+      - ${HOME}/.config/opencode/service.json:/app/opencode-service.json:ro
+    ports:
+      - "8001:8001"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      opencode-proxy:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8001/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  opencode-proxy:
+    image: python:3.12-slim
+    container_name: rag-opencode-proxy
+    restart: unless-stopped
+    # OpenCode listens on the host loopback (127.0.0.1:49374), which is not
+    # reachable from a Docker bridge. This proxy shares the host network and
+    # exposes 49375 to the rag container via host.docker.internal.
+    network_mode: host
+    volumes:
+      - ./scripts/opencode_proxy.py:/app/opencode_proxy.py:ro
+    command:
+      - python
+      - /app/opencode_proxy.py
+      - --listen-host
+      - 0.0.0.0
+      - --listen-port
+      - "49375"
+      - --target-host
+      - 127.0.0.1
+      - --target-port
+      - "49374"
+
+  index-bootstrap:
+    build:
+      context: .
+      dockerfile: apps/rag/Dockerfile
+    container_name: rag-index-bootstrap
+    command: ["python", "scripts/bootstrap_index.py"]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      BOOTSTRAP_COLLECTION: knowledge_base
+      BOOTSTRAP_ARTIFACT: index/knowledge_base.json.gz
+    volumes:
+      - ./index:/app/index:ro
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    restart: "no"
+
+  bot:
+    build:
+      context: .
+      dockerfile: apps/bot/Dockerfile
+    container_name: rag-telegram-bot
+    restart: unless-stopped
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      ALLOWED_CHAT_IDS: ${ALLOWED_CHAT_IDS:-}
+      RAG_API_URL: http://rag:8001
+      RAG_TIMEOUT_SECONDS: ${RAG_TIMEOUT_SECONDS:-90}
+      RAG_COLLECTION: knowledge_base
+      RAG_TOP_K: ${RAG_TOP_K:-6}
+      MAX_QUESTION_CHARS: ${MAX_QUESTION_CHARS:-4000}
+      MAX_MESSAGE_CHARS: ${MAX_MESSAGE_CHARS:-3900}
+      SHOW_SOURCES: ${SHOW_SOURCES:-true}
+      MAX_SOURCES: ${MAX_SOURCES:-3}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-10}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      rag:
+        condition: service_healthy
+      index-bootstrap:
+        condition: service_completed_successfully
+
+volumes:
+  qdrant_storage:

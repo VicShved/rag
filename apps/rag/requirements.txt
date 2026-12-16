@@ -1,0 +1,30 @@
+fastapi>=0.160,<1
+uvicorn[standard]>=0.50,<1
+pydantic>=2.8,<3
+pydantic-settings>=2.4,<3
+
+# LangChain integrations
+langchain-core>=1.0,<2
+langchain-text-splitters>=1.0,<2
+langchain-huggingface>=1.0,<2
+langchain-openai>=1.0,<2
+langchain-community>=0.4,<1
+# Legacy RetrievalQA lives here in LangChain 1.x. The service also supports
+# the modern create_retrieval_chain fallback when this package is absent.
+langchain-classic>=1.0,<2
+
+# Embeddings / vector store (shared with apps/emb)
+sentence-transformers>=3.0,<6
+transformers>=4.41,<5
+qdrant-client>=1.20,<2
+numpy>=1.26,<3
+
+# Hybrid retrieval: BM25 + light Russian stemming
+rank-bm25>=0.2,<1
+snowballstemmer>=2.2,<3
+
+# YandexGPT support. Install this extra or remove it if you use OpenAI/local.
+yandexcloud>=0.300,<1
+
+pytest>=8,<9
+httpx>=0.27,<1
