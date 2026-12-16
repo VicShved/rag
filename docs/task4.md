@@ -348,9 +348,6 @@ pytest apps/rag/tests apps/bot/tests
 - rate limit, whitelist и лимит длины вопроса;
 - use case и API RAG-сервиса.
 
-Текущий результат: `77 passed, 1 skipped` (полный прогон по `apps/emb`,
-`apps/rag` и `apps/bot`, включая тесты защиты из задания 5).
-
 ## Ограничения
 
 - История диалога не хранится: каждый вопрос независим.
