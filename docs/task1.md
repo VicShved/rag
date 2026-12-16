@@ -132,17 +132,3 @@ RAM; 32 ГБ — запас на payload, HNSW-индекс и рост колл
 стоимость, данные остаются в контуре, есть путь масштабирования. pgvector —
 запасной вариант, если приоритетом станет минимум инфраструктуры и уже
 существующий PostgreSQL.
-
-## Источники
-
-- OpenCode HTTP API (внутренний шлюз к облачной LLM) — локальная установка проекта
-- `intfloat/multilingual-e5-small` — https://huggingface.co/intfloat/multilingual-e5-small
-- OpenAI API Pricing — https://developers.openai.com/api/docs/pricing
-- Yandex AI Studio Pricing — https://yandex.cloud/ru/docs/ai-studio/pricing
-- Qdrant Docs — https://qdrant.tech/documentation/
-- Qdrant Benchmarks — https://qdrant.tech/benchmarks/
-- Qdrant Pricing — https://qdrant.tech/pricing/
-- BGE-M3 — https://huggingface.co/BAAI/bge-m3
-- MTEB — https://huggingface.co/spaces/mteb/leaderboard
-- Chroma — https://docs.trychroma.com/
-- FAISS — https://faiss.ai/
